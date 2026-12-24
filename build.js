@@ -125,8 +125,40 @@ const card = (eyebrow, title, text, link, href, pic, rev) => `<article class="ca
     </article>`;
 const sizes = '(min-width: 900px) 55vw, 100vw';
 
+// Optional "heroVideo": { mp4, webm, poster } in dealer.json. Without it the hero is the still photo.
+// Narrow screens and reduced motion keep the still and never request the video.
+const hv = d.heroVideo;
+const videoQuery = '(min-width: 700px) and (prefers-reduced-motion: no-preference)';
+const heroImg = `<img class="hero-bg" src="img/hero-900.webp" srcset="img/hero-900.webp 900w, img/hero-1600.webp 1600w" sizes="(max-width: 599px) 900px, 100vw" width="1600" height="1067" alt="${hv ? 'Houses with asphalt shingle roofs surrounded by lawns and trees' : 'A two storey house with a dark asphalt shingle roof, a driveway and tall trees'}" fetchpriority="high">`;
+const heroMedia = hv ? `<picture><source media="${videoQuery}" srcset="${esc(hv.poster)}">${heroImg}</picture>
+  <video class="hero-bg hero-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1" disablepictureinpicture data-poster="${esc(hv.poster)}" data-mp4="${esc(hv.mp4)}"${hv.webm ? ` data-webm="${esc(hv.webm)}"` : ''}></video>` : heroImg;
+const videoScript = hv ? `
+<script>
+(function () {
+  var v = document.querySelector('.hero-video'), q = window.matchMedia('${videoQuery}');
+  function apply() {
+    if (!q.matches) { v.pause(); return; }
+    if (!v.firstChild) {
+      v.muted = true;
+      v.poster = v.getAttribute('data-poster');
+      ['webm', 'mp4'].forEach(function (t) {
+        var src = v.getAttribute('data-' + t);
+        if (!src) return;
+        var s = document.createElement('source');
+        s.src = src; s.type = 'video/' + t; v.appendChild(s);
+      });
+      v.load();
+    }
+    var p = v.play();
+    if (p) p.catch(function () {});
+  }
+  if (q.addEventListener) q.addEventListener('change', apply);
+  apply();
+})();
+</script>` : '';
+
 const home = `<section class="hero">
-  <img class="hero-bg" src="img/hero-900.webp" srcset="img/hero-900.webp 900w, img/hero-1600.webp 1600w" sizes="(max-width: 599px) 900px, 100vw" width="1600" height="1067" alt="A two storey house with a dark asphalt shingle roof, a driveway and tall trees" fetchpriority="high">
+  ${heroMedia}
   <div class="wrap hero-in">
     <p class="badges"><span>${esc(countyPhrase)}, ${esc(d.state)}</span><span>Free roof inspection</span></p>
     <h1>Your shingle roof may have <em>more years</em> left in it.</h1>
@@ -299,7 +331,7 @@ fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 fs.cpSync(path.join(__dirname, 'src', 'assets'), out, { recursive: true });
 fs.writeFileSync(path.join(out, 'styles.css'), css);
-fs.writeFileSync(path.join(out, 'index.html'), page({ file: 'index.html', title: `${d.brand} | Free roof inspection in ${countyPhrase}`, desc: `Plant-based roof rejuvenation for ageing asphalt shingles in ${countyPhrase}, ${d.state}. Book a free roof inspection.`, body: home, extra: homeScripts }));
+fs.writeFileSync(path.join(out, 'index.html'), page({ file: 'index.html', title: `${d.brand} | Free roof inspection in ${countyPhrase}`, desc: `Plant-based roof rejuvenation for ageing asphalt shingles in ${countyPhrase}, ${d.state}. Book a free roof inspection.`, body: home, extra: homeScripts + videoScript }));
 fs.writeFileSync(path.join(out, 'privacy.html'), page({ file: 'privacy.html', title: `Privacy Policy | ${d.brand}`, desc: `Privacy policy for ${d.brand}.`, body: privacy }));
 fs.writeFileSync(path.join(out, 'terms.html'), page({ file: 'terms.html', title: `Terms | ${d.brand}`, desc: `Terms and SMS terms for ${d.brand}.`, body: terms }));
 fs.writeFileSync(path.join(out, '.nojekyll'), '');

@@ -19,6 +19,12 @@ Stock photos, not this dealer's jobs and not before and after results.
 - `neighbourhood` (cropped): https://www.pexels.com/photo/1486785/
 - `shingles-closeup` (cropped): https://www.pexels.com/photo/37677394/
 
+## Hero video (optional)
+
+`heroVideo` in `dealer.json` (`mp4`, `webm`, `poster`, paths under `src/assets`) puts a looping muted background video in the hero from 700 px wide, unless reduced motion is on. Remove the field to keep the still photo.
+
+Demo clip: "Driving near suburban homes", Coverr (no individual author named on the page), https://coverr.co/videos/driving-near-suburban-homes-gbyxskspg9, Coverr License (https://coverr.co/license, free for commercial use, credit not required), downloaded 2026-12-24 from cdn.coverr.co. Edited: letterbox cropped, cut to a 10 second crossfaded loop, audio removed. The poster is its first frame.
+
 ## Fonts and icons
 
 Playfair Display (headings), Great Vibes (accent phrases) and Barlow (body), all SIL Open Font License, self hosted.

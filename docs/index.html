@@ -9,7 +9,7 @@
 <link rel="canonical" href="https://rodmenguis.github.io/birchline-roof-revival/">
 <link rel="icon" href="data:,">
 <link rel="preload" href="fonts/playfair-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=1ffab2af">
+<link rel="stylesheet" href="styles.css?v=7cc8cce7">
 <script>document.documentElement.className='js'</script>
 </head>
 <body class="home">
@@ -27,7 +27,8 @@
 </header>
 <main id="main">
 <section class="hero">
-  <img class="hero-bg" src="img/hero-900.webp" srcset="img/hero-900.webp 900w, img/hero-1600.webp 1600w" sizes="(max-width: 599px) 900px, 100vw" width="1600" height="1067" alt="A two storey house with a dark asphalt shingle roof, a driveway and tall trees" fetchpriority="high">
+  <picture><source media="(min-width: 700px) and (prefers-reduced-motion: no-preference)" srcset="img/hero-poster.webp"><img class="hero-bg" src="img/hero-900.webp" srcset="img/hero-900.webp 900w, img/hero-1600.webp 1600w" sizes="(max-width: 599px) 900px, 100vw" width="1600" height="1067" alt="Houses with asphalt shingle roofs surrounded by lawns and trees" fetchpriority="high"></picture>
+  <video class="hero-bg hero-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1" disablepictureinpicture data-poster="img/hero-poster.webp" data-mp4="video/hero-loop.mp4" data-webm="video/hero-loop.webm"></video>
   <div class="wrap hero-in">
     <p class="badges"><span>Blount and Sevier counties, Tennessee</span><span>Free roof inspection</span></p>
     <h1>Your shingle roof may have <em>more years</em> left in it.</h1>
@@ -189,6 +190,29 @@
     f.hidden = true; t.hidden = false; t.focus();
   });
   f.addEventListener('input', function (e) { if (e.target.getAttribute('aria-invalid') === 'true') mark(e.target); });
+})();
+</script>
+<script>
+(function () {
+  var v = document.querySelector('.hero-video'), q = window.matchMedia('(min-width: 700px) and (prefers-reduced-motion: no-preference)');
+  function apply() {
+    if (!q.matches) { v.pause(); return; }
+    if (!v.firstChild) {
+      v.muted = true;
+      v.poster = v.getAttribute('data-poster');
+      ['webm', 'mp4'].forEach(function (t) {
+        var src = v.getAttribute('data-' + t);
+        if (!src) return;
+        var s = document.createElement('source');
+        s.src = src; s.type = 'video/' + t; v.appendChild(s);
+      });
+      v.load();
+    }
+    var p = v.play();
+    if (p) p.catch(function () {});
+  }
+  if (q.addEventListener) q.addEventListener('change', apply);
+  apply();
 })();
 </script>
 <script>
