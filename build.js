@@ -54,7 +54,7 @@ const page = ({ file, title, desc, body, extra = '' }) => {
 <link rel="canonical" href="https://${esc(d.domain)}/${home ? '' : file}">
 <link rel="icon" href="data:,">
 <link rel="preload" href="fonts/playfair-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=${cssVer}">
 <script>document.documentElement.className='js'</script>
 </head>
 <body class="${home ? 'home' : 'sub'}">
@@ -291,6 +291,9 @@ const terms = doc('Terms', `
 
 const css = `:root{--accent-text:${accentText};--accent-pale:${accentPale};--tint:${tint};--primary:${primary};--deep:${primaryDeep};--accent:${accent};--on-primary:${inkOn(primary)};--on-deep:${inkOn(primaryDeep)};--on-accent:${inkOn(accent)}}
 ` + fs.readFileSync(path.join(__dirname, 'src', 'styles.css'), 'utf8');
+
+// Short hash of the stylesheet in its link, so browsers never pair new pages with an old cached stylesheet.
+const cssVer = require('crypto').createHash('sha1').update(css).digest('hex').slice(0, 8);
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
