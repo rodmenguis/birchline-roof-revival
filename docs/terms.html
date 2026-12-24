@@ -8,18 +8,21 @@
 <meta name="description" content="Terms and SMS terms for Birchline Roof Revival.">
 <link rel="canonical" href="https://rodmenguis.github.io/birchline-roof-revival/terms.html">
 <link rel="icon" href="data:,">
-<link rel="preload" href="fonts/barlow-semi-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/playfair-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
+<script>document.documentElement.className='js'</script>
 </head>
-<body>
+<body class="sub">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="wrap top-in">
     <a class="logo" href="index.html" aria-label="Birchline Roof Revival, home"><span class="logo-top">Birchline</span><span class="logo-bottom">Roof Revival</span></a>
+    <nav class="links" aria-label="Sections"><a href="index.html#about">About</a><a href="index.html#how">How it works</a><a href="index.html#area">Service area</a><a href="index.html#inspection">Inspection</a></nav>
     <div class="top-act">
       <a class="top-phone" href="tel:+18655550178">(865) 555-0178</a>
       <a class="btn btn-small" href="index.html#inspection">Book inspection</a>
     </div>
+    <details class="menu"><summary aria-label="Menu"><span></span></summary><div class="menu-panel"><a href="index.html#about">About</a><a href="index.html#how">How it works</a><a href="index.html#area">Service area</a><a href="index.html#inspection">Inspection</a><a href="tel:+18655550178">(865) 555-0178</a></div></details>
   </div>
 </header>
 <main id="main">
@@ -46,5 +49,23 @@
   </div>
 </footer>
 
+<script>
+(function () {
+  var top = document.querySelector('.top'), menu = document.querySelector('.menu');
+  function onScroll() { top.classList.toggle('solid', window.scrollY > 40); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  menu.addEventListener('click', function (e) { if (e.target.closest('a')) menu.open = false; });
+  var els = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    els.forEach(function (el) { el.classList.add('in'); });
+    return;
+  }
+  var io = new IntersectionObserver(function (list) {
+    list.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } });
+  }, { rootMargin: '0px 0px -8% 0px' });
+  els.forEach(function (el) { io.observe(el); });
+})();
+</script>
 </body>
 </html>

@@ -18,6 +18,12 @@ const { primary, primaryDeep, accent } = d.colors;
 for (const bg of [primary, primaryDeep, accent]) {
   if (ratio(bg, inkOn(bg)) < 4.5) { console.error('Colour ' + bg + ' cannot carry readable text. Pick a darker or lighter shade.'); process.exit(1); }
 }
+const mix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+// Accent as text: darkened until it reads on the light tint, lightened until it reads on the deep colour.
+const step = (to, bg, min) => { for (let t = 0; t <= 1; t += 0.02) { const c = mix(accent, to, t); if (ratio(c, bg) >= min) return c; } return to; };
+const tint = mix(primary, '#FFFFFF', 0.93);
+const accentText = step('#000000', tint, 4.6);
+const accentPale = step('#FFFFFF', primary, 7);
 
 const tel = '+1' + d.phone.replace(/\D/g, '').slice(-10);
 const countyNames = d.counties.map(c => c.name);
@@ -27,11 +33,17 @@ const towns = d.counties.flatMap(c => c.towns);
 const legalLine = `${d.brand} is a trade name of ${d.legalName}, ${d.address}`;
 const phoneLink = cls => `<a${cls ? ` class="${cls}"` : ''} href="tel:${tel}">${esc(d.phone)}</a>`;
 const mailLink = `<a href="mailto:${esc(d.email)}">${esc(d.email)}</a>`;
-const img = (name, alt, sizes, eager, w, h) => `<img src="img/${name}-800.webp" srcset="img/${name}-800.webp 800w, img/${name}-1400.webp 1400w" sizes="${sizes}" width="${w}" height="${h}" alt="${alt}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'}>`;
+const img = (name, alt, sizes, w, h) => `<img src="img/${name}-800.webp" srcset="img/${name}-800.webp 800w, img/${name}-1400.webp 1400w" sizes="${sizes}" width="${w}" height="${h}" alt="${alt}" loading="lazy">`;
+const icon = name => fs.readFileSync(path.join(__dirname, 'src', 'icons', name + '.svg'), 'utf8').replace(/<\?xml[^>]*>/, '').replace('<svg ', '<svg aria-hidden="true" focusable="false" ').trim();
 
 const logo = `<a class="logo" href="index.html" aria-label="${esc(d.brand)}, home"><span class="logo-top">${esc(d.logoTop)}</span><span class="logo-bottom">${esc(d.logoBottom)}</span></a>`;
 
-const page = ({ file, title, desc, body, extra = '' }) => `<!doctype html>
+const sections = [['about', 'About'], ['how', 'How it works'], ['area', 'Service area'], ['inspection', 'Inspection']];
+const page = ({ file, title, desc, body, extra = '' }) => {
+  const home = file === 'index.html';
+  const base = home ? '' : 'index.html';
+  const links = sections.map(([id, label]) => `<a href="${base}#${id}">${label}</a>`).join('');
+  return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -39,20 +51,23 @@ const page = ({ file, title, desc, body, extra = '' }) => `<!doctype html>
 <meta name="robots" content="noindex">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="https://${esc(d.domain)}/${file === 'index.html' ? '' : file}">
+<link rel="canonical" href="https://${esc(d.domain)}/${home ? '' : file}">
 <link rel="icon" href="data:,">
-<link rel="preload" href="fonts/barlow-semi-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/playfair-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
+<script>document.documentElement.className='js'</script>
 </head>
-<body>
+<body class="${home ? 'home' : 'sub'}">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="wrap top-in">
     ${logo}
+    <nav class="links" aria-label="Sections">${links}</nav>
     <div class="top-act">
       ${phoneLink('top-phone')}
-      <a class="btn btn-small" href="${file === 'index.html' ? '' : 'index.html'}#inspection">Book inspection</a>
+      <a class="btn btn-small" href="${base}#inspection">Book inspection</a>
     </div>
+    <details class="menu"><summary aria-label="Menu"><span></span></summary><div class="menu-panel">${links}${phoneLink()}</div></details>
   </div>
 </header>
 <main id="main">
@@ -67,68 +82,120 @@ ${body}
   </div>
 </footer>
 ${extra}
+<script>
+(function () {
+  var top = document.querySelector('.top'), menu = document.querySelector('.menu');
+  function onScroll() { top.classList.toggle('solid', window.scrollY > 40); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  menu.addEventListener('click', function (e) { if (e.target.closest('a')) menu.open = false; });
+  var els = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    els.forEach(function (el) { el.classList.add('in'); });
+    return;
+  }
+  var io = new IntersectionObserver(function (list) {
+    list.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } });
+  }, { rootMargin: '0px 0px -8% 0px' });
+  els.forEach(function (el) { io.observe(el); });
+})();
+</script>
 </body>
 </html>
 `;
+};
 
 const smsInspect = `I agree to receive text messages from ${d.brand} about my inspection request, appointment and quote at the number provided. Message frequency varies. Message and data rates may apply. Reply STOP to opt out, HELP for help.`;
 const smsOffers = `I also agree to receive occasional roof care offers by text from ${d.brand}. Message frequency varies. Message and data rates may apply. Reply STOP to opt out, HELP for help.`;
 
+const trust = [
+  ['search-solid', 'Free roof inspection', 'Before you decide anything'],
+  ['leaf-solid', 'Plant-based treatment', 'Sprayed onto your shingles'],
+  ['trash-alt', 'No tear-off, no dumpster', 'Your current roof stays on'],
+  ['map-marker-alt-solid', countyPhrase, d.state]
+];
+const card = (eyebrow, title, text, link, href, pic, rev) => `<article class="card reveal${rev ? ' card-rev' : ''}">
+      <figure>${pic}</figure>
+      <div class="card-copy">
+        <p class="eyebrow">${eyebrow}</p>
+        <h3>${title}</h3>
+        <p>${text}</p>
+        <a class="more" href="${href}">${link} ${icon('arrow-right-solid')}</a>
+      </div>
+    </article>`;
+const sizes = '(min-width: 900px) 55vw, 100vw';
+
 const home = `<section class="hero">
+  <img class="hero-bg" src="img/hero-900.webp" srcset="img/hero-900.webp 900w, img/hero-1600.webp 1600w" sizes="(max-width: 599px) 900px, 100vw" width="1600" height="1067" alt="A two storey house with a dark asphalt shingle roof, a driveway and tall trees" fetchpriority="high">
   <div class="wrap hero-in">
-    <div class="hero-copy">
-      <h1>Your shingle roof may have more years left in it.</h1>
-      <p class="lede">${esc(d.brand)} sprays a plant-based treatment onto ageing asphalt shingles to restore flexibility and extend roof life, at a fraction of the cost of replacement. It starts with a free inspection.</p>
-      <p class="hero-act"><a class="btn" href="#inspection">Book a free roof inspection</a> ${phoneLink('hero-phone')}</p>
-      <p class="where">Serving ${esc(countyPhrase)}, ${esc(d.state)}.</p>
-    </div>
-    <figure class="hero-photo">${img('roof-aerial', 'Overhead view of asphalt shingle roofs on two houses surrounded by lawn and trees', '(min-width: 900px) 52vw, 100vw', true, 800, 558)}</figure>
-  </div>
-</section>
-<div class="courses" aria-hidden="true"></div>
-
-<section class="band">
-  <div class="wrap split">
-    <div>
-      <h2>Roof rejuvenation, in plain words</h2>
-      <p>Asphalt shingles dry out with sun and weather. As they lose their oils they turn stiff and brittle, and they start shedding granules.</p>
-      <p>Rejuvenation is a plant-based treatment sprayed onto the shingles you already have. It soaks in to restore flexibility and help the roof last longer. No tear-off, no dumpster in the driveway, and far less money than a new roof.</p>
-      <p>It is not for every roof. Curled, broken or badly worn shingles cannot be brought back by a spray, and leaks need repair first. That is what the inspection is for.</p>
-    </div>
-    <figure>${img('neighbourhood', 'Aerial view of a tree lined neighbourhood of homes with asphalt shingle roofs', '(min-width: 900px) 45vw, 100vw', false, 800, 411)}</figure>
+    <p class="badges"><span>${esc(countyPhrase)}, ${esc(d.state)}</span><span>Free roof inspection</span></p>
+    <h1>Your shingle roof may have <em>more years</em> left in it.</h1>
+    <p class="lede">${esc(d.brand)} sprays a plant-based treatment onto ageing asphalt shingles to restore flexibility and extend roof life, at a fraction of the cost of replacement. It starts with a free inspection.</p>
+    <p class="hero-act"><a class="btn" href="#inspection">Book a free roof inspection</a> <a class="btn btn-glass" href="tel:${tel}">Call ${esc(d.phone)}</a></p>
+    <p class="pill">No tear-off, no dumpster in the driveway</p>
   </div>
 </section>
 
-<section class="band band-tint">
-  <div class="wrap split split-rev">
-    <figure>${img('shingles-closeup', 'Close up of asphalt shingles on a roof', '(min-width: 900px) 45vw, 100vw', false, 800, 378)}</figure>
-    <div>
-      <h2>How it works</h2>
-      <ol class="steps">
-        <li><h3>Free inspection</h3><p>We look over your shingles, flashing and problem spots, and ask what you have noticed inside the house.</p></li>
-        <li><h3>An honest report</h3><p>You hear what we found and whether treatment makes sense. If your roof is too far gone, we will tell you.</p></li>
-        <li><h3>Treatment day</h3><p>If it is a good fit and you want to go ahead, we spray the treatment, usually in a single visit.</p></li>
-      </ol>
-      <p><a class="btn" href="#inspection">Book a free roof inspection</a></p>
-    </div>
-  </div>
+<section class="trust" aria-label="At a glance">
+  <ul class="wrap">
+    ${trust.map(([i, a, b]) => `<li>${icon(i)}<p><strong>${esc(a)}</strong><span>${esc(b)}</span></p></li>`).join('\n    ')}
+  </ul>
 </section>
 
-<section class="area">
+<section class="band" id="about">
   <div class="wrap">
-    <h2>Where we work</h2>
-    <p>Homes in ${esc(countyPhrase)}, ${esc(d.state)}.</p>
-    <div class="counties">
-      ${d.counties.map(c => `<div><h3>${esc(c.name)} County</h3><ul>${c.towns.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`).join('\n      ')}
-    </div>
-    <p class="small">Not sure you are inside the area? Call ${phoneLink()} and ask.</p>
+    <header class="head reveal">
+      <p class="badge">The basics</p>
+      <h2>Roof rejuvenation, in <em>plain words</em></h2>
+      <p>Rejuvenation is a plant-based treatment sprayed onto the shingles you already have. It is not for every roof, and the inspection is how you find out.</p>
+    </header>
+    ${card('Why roofs age', 'Shingles dry out', 'Asphalt shingles dry out with sun and weather. As they lose their oils they turn stiff and brittle, and they start shedding granules.', 'See how it works', '#how', img('shingles-closeup', 'Close up of asphalt shingles on a roof', sizes, 800, 378))}
+    ${card('The treatment', 'Work with the roof you have', 'The treatment soaks in to restore flexibility and help the roof last longer. No tear-off, no dumpster in the driveway, and far less money than a new roof.', 'Book a free roof inspection', '#inspection', img('neighbourhood', 'Aerial view of a tree lined neighbourhood of homes with asphalt shingle roofs', sizes, 800, 411), true)}
+    ${card('The honest part', 'It is not for every roof', 'Curled, broken or badly worn shingles cannot be brought back by a spray, and leaks need repair first. That is what the inspection is for.', 'Ask for an inspection', '#inspection', img('roof-aerial', 'Overhead view of asphalt shingle roofs on two houses surrounded by lawn and trees', sizes, 800, 558))}
   </div>
 </section>
 
-<section class="band" id="inspection">
+<section class="band band-tint" id="how">
+  <div class="wrap">
+    <header class="head reveal">
+      <p class="badge">Three steps</p>
+      <h2>How <em>it works</em></h2>
+    </header>
+    <ol class="steps">
+      <li class="reveal"><h3>Free inspection</h3><p>We look over your shingles, flashing and problem spots, and ask what you have noticed inside the house.</p></li>
+      <li class="reveal"><h3>An honest report</h3><p>You hear what we found and whether treatment makes sense. If your roof is too far gone, we will tell you.</p></li>
+      <li class="reveal"><h3>Treatment day</h3><p>If it is a good fit and you want to go ahead, we spray the treatment, usually in a single visit.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" id="area">
+  <div class="wrap">
+    <header class="head reveal">
+      <p class="badge">Service area</p>
+      <h2>Where <em>we work</em></h2>
+      <p>Homes in ${esc(countyPhrase)}, ${esc(d.state)}.</p>
+    </header>
+    <div class="counties">
+      ${d.counties.map(c => `<div class="county reveal"><h3>${esc(c.name)} County</h3><ul>${c.towns.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`).join('\n      ')}
+    </div>
+    <p class="center small">Not sure you are inside the area? Call ${phoneLink()} and ask.</p>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap reveal">
+    <h2>Find out what your roof <em>has left</em></h2>
+    <p>The inspection is free. If treatment does not make sense for your roof, we will tell you.</p>
+    <p class="hero-act"><a class="btn" href="#inspection">Book a free roof inspection</a> <a class="btn btn-glass" href="tel:${tel}">Call ${esc(d.phone)}</a></p>
+  </div>
+</section>
+
+<section class="band band-tint" id="inspection">
   <div class="wrap form-grid">
     <div class="form-intro">
-      <h2>Book your free roof inspection</h2>
+      <p class="badge">Get started</p>
+      <h2>Book your <em>free inspection</em></h2>
       <p>Tell us where the house is and roughly how old the roof is. A guess is fine.</p>
       <p>Prefer to talk? ${esc(d.owner)}, the owner, can be reached at ${phoneLink()} or ${mailLink}.</p>
     </div>
@@ -222,7 +289,7 @@ const terms = doc('Terms', `
 <p>Consent to texts is not a condition of purchase. Carriers are not liable for delayed or undelivered messages. See our <a href="privacy.html">Privacy Policy</a>.</p>
 <h2>Contact</h2>${contact}`);
 
-const css = `:root{--primary:${primary};--deep:${primaryDeep};--accent:${accent};--on-primary:${inkOn(primary)};--on-deep:${inkOn(primaryDeep)};--on-accent:${inkOn(accent)}}
+const css = `:root{--accent-text:${accentText};--accent-pale:${accentPale};--tint:${tint};--primary:${primary};--deep:${primaryDeep};--accent:${accent};--on-primary:${inkOn(primary)};--on-deep:${inkOn(primaryDeep)};--on-accent:${inkOn(accent)}}
 ` + fs.readFileSync(path.join(__dirname, 'src', 'styles.css'), 'utf8');
 
 fs.rmSync(out, { recursive: true, force: true });

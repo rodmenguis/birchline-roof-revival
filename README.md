@@ -14,13 +14,16 @@ Before going live for a real dealer: connect the form to their CRM, set `"demo":
 
 Stock photos, not this dealer's jobs and not before and after results.
 
+- `hero`: https://www.pexels.com/photo/3935333/
 - `roof-aerial`: https://www.pexels.com/photo/19640443/
 - `neighbourhood` (cropped): https://www.pexels.com/photo/1486785/
 - `shingles-closeup` (cropped): https://www.pexels.com/photo/37677394/
 
-## Fonts
+## Fonts and icons
 
-Barlow and Barlow Semi Condensed, SIL Open Font License.
+Playfair Display (headings), Great Vibes (accent phrases) and Barlow (body), all SIL Open Font License, self hosted.
+
+Icons: Line Awesome by Icons8 (https://github.com/icons8/line-awesome), MIT or Good Boy License.
 
 ## Measured swap time
 
