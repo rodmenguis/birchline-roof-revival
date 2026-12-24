@@ -15,7 +15,7 @@ Before going live for a real dealer: connect the form to their CRM, set `"demo":
 Stock photos, not this dealer's jobs and not before and after results.
 
 - `roof-aerial`: https://www.pexels.com/photo/19640443/
-- `home-roof`: https://www.pexels.com/photo/10854909/
+- `neighbourhood` (cropped): https://www.pexels.com/photo/1486785/
 - `shingles-closeup` (cropped): https://www.pexels.com/photo/37677394/
 
 ## Fonts

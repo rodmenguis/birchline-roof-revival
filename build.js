@@ -95,13 +95,13 @@ const home = `<section class="hero">
       <p>Rejuvenation is a plant-based treatment sprayed onto the shingles you already have. It soaks in to restore flexibility and help the roof last longer. No tear-off, no dumpster in the driveway, and far less money than a new roof.</p>
       <p>It is not for every roof. Curled, broken or badly worn shingles cannot be brought back by a spray, and leaks need repair first. That is what the inspection is for.</p>
     </div>
-    <figure>${img('home-roof', 'Single storey home with a brown asphalt shingle roof and a front lawn', '(min-width: 900px) 45vw, 100vw', false, 800, 449)}</figure>
+    <figure>${img('neighbourhood', 'Aerial view of a tree lined neighbourhood of homes with asphalt shingle roofs', '(min-width: 900px) 45vw, 100vw', false, 800, 411)}</figure>
   </div>
 </section>
 
 <section class="band band-tint">
   <div class="wrap split split-rev">
-    <figure>${img('shingles-closeup', 'Roofer kneeling on asphalt shingles, working by hand', '(min-width: 900px) 45vw, 100vw', false, 800, 521)}</figure>
+    <figure>${img('shingles-closeup', 'Close up of asphalt shingles on a roof', '(min-width: 900px) 45vw, 100vw', false, 800, 378)}</figure>
     <div>
       <h2>How it works</h2>
       <ol class="steps">
