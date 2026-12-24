@@ -53,7 +53,8 @@ const page = ({ file, title, desc, body, extra = '' }) => {
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="https://${esc(d.domain)}/${home ? '' : file}">
 <link rel="icon" href="data:,">
-<link rel="preload" href="fonts/playfair-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/cormorant-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrumentsans-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css?v=${cssVer}">
 <script>document.documentElement.className='js'</script>
 </head>

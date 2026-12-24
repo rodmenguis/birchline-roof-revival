@@ -27,7 +27,7 @@ Demo clip: "Driving near suburban homes", Coverr (no individual author named on 
 
 ## Fonts and icons
 
-Playfair Display (headings), Great Vibes (accent phrases) and Barlow (body), all SIL Open Font License, self hosted.
+Cormorant (headings), Pinyon Script (accent phrases) and Instrument Sans (body and UI), all SIL Open Font License, self hosted. Sources in `CREDITS.md`.
 
 Icons: Line Awesome by Icons8 (https://github.com/icons8/line-awesome), MIT or Good Boy License.
 
