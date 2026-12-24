@@ -1,0 +1,19 @@
+{
+  "brand": "Birchline Roof Revival",
+  "logoTop": "Birchline",
+  "logoBottom": "Roof Revival",
+  "legalName": "Hollis Exterior Services LLC",
+  "address": "418 Birchline Rd Ste B, Maryville, TN 37801",
+  "owner": "Danny Hollis",
+  "phone": "(865) 555-0178",
+  "email": "dannyhollisroofs@gmail.com",
+  "domain": "rodmenguis.github.io/birchline-roof-revival",
+  "state": "Tennessee",
+  "counties": [
+    { "name": "Blount", "towns": ["Maryville", "Alcoa", "Louisville", "Friendsville", "Townsend", "Walland"] },
+    { "name": "Sevier", "towns": ["Sevierville", "Pigeon Forge", "Gatlinburg", "Kodak"] }
+  ],
+  "colors": { "primary": "#17402F", "primaryDeep": "#0E2A1E", "accent": "#EE7A1B" },
+  "policyDate": "December 24, 2026",
+  "demo": true
+}
